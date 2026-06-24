@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Tom Burguer & Pizzaria — Cardápio online. Lanches, pizzas salgadas e doces com delivery.">
+  <meta name="theme-color" content="#1a0509">
+
+  <!-- Open Graph (WhatsApp / redes sociais) -->
+  <meta property="og:title"       content="Tom Burguer & Pizzaria">
+  <meta property="og:description" content="Cardápio online — Lanches e Pizzas com Disk-Entrega!">
+  <meta property="og:image"       content="img/logo.png">
+  <meta property="og:type"        content="website">
+
+  <title>Tom Burguer & Pizzaria — Cardápio</title>
+  <link rel="icon" href="img/logo.png" type="image/png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ── TOPBAR ── -->
+  <div class="topbar">
+    <div class="logo-row">
+      <img class="logo-img" src="img/logo.png" alt="Tom Burguer Logo">
+      <div class="logo-text">
+        <strong>Tom Burguer</strong>
+        <span>& Pizzaria · Sabor de verdade!</span>
+      </div>
+    </div>
+    <div class="cart-ico" onclick="abrirCarrinho()">
+      <svg width="19" height="19" fill="none" stroke="var(--gold)" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round"
+          d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-1.4 7h12.8
+             M10 21a1 1 0 100-2 1 1 0 000 2zm7 0a1 1 0 100-2 1 1 0 000 2z"/>
+      </svg>
+      <span class="badge" id="badge" style="display:none">0</span>
+    </div>
+  </div>
+
+  <!-- ── CAROUSEL ── -->
+  <div class="carousel-section">
+    <div class="carousel-title">⭐ OS MAIS PEDIDOS</div>
+    <div class="carousel-wrap">
+
+      <div class="c-slide active">
+        <img class="c-img" src="img/hero-burger.jpg" alt="Hambúrguer na chapa">
+        <div class="c-bottom">
+          <div class="c-nome">Lanche do Tom de Picanha</div>
+          <div class="c-preco">R$ 35,00</div>
+          <button class="btn-pedir"
+            onclick="addItem('Lanche do Tom de Picanha', 35.00)">PEDIR AGORA</button>
+        </div>
+      </div>
+
+      <div class="c-slide">
+        <img class="c-img" src="img/hero-pizza-salgada.jpg" alt="Pizza Salgada">
+        <div class="c-bottom">
+          <div class="c-nome">Mexicana</div>
+          <div class="c-preco">a partir de R$ 26,00</div>
+          <button class="btn-pedir"
+            onclick="abrirPizzaModal(CARDAPIO.pizzas_salgadas.find(x => x.id === 'ps20'))">PEDIR AGORA</button>
+        </div>
+      </div>
+
+      <div class="c-slide">
+        <img class="c-img" src="img/hero-pizza-doce.jpg" alt="Pizza Doce">
+        <div class="c-bottom">
+          <div class="c-nome">Chocolate com Banana</div>
+          <div class="c-preco">a partir de R$ 26,00</div>
+          <button class="btn-pedir"
+            onclick="abrirPizzaModal(CARDAPIO.pizzas_doces.find(x => x.id === 'pd4'))">PEDIR AGORA</button>
+        </div>
+      </div>
+
+      <div class="c-arr prev" onclick="mover(-1)">‹</div>
+      <div class="c-arr next" onclick="mover(1)">›</div>
+    </div>
+
+    <div class="dots">
+      <div class="dot active" onclick="irSlide(0)"></div>
+      <div class="dot"        onclick="irSlide(1)"></div>
+      <div class="dot"        onclick="irSlide(2)"></div>
+    </div>
+  </div>
+
+  <!-- ── CATEGORIAS ── -->
+  <div class="cats-bar">
+    <div class="cats-scroll">
+      <button class="cat-btn active" onclick="setCat('lanches', this)">🍔 Lanches</button>
+      <button class="cat-btn"        onclick="setCat('pizzas_salgadas', this)">🍕 Pizzas Salgadas</button>
+      <button class="cat-btn"        onclick="setCat('pizzas_doces', this)">🍕 Pizzas Doces</button>
+    </div>
+  </div>
+
+  <!-- ── GRID DE PRODUTOS ── -->
+  <div class="grid" id="grid"></div>
+  <div class="rodape" id="rodape">
+    Tom Burguer & Pizzaria · Sabor de verdade!<br>
+    Delivery · @tomburguer
+  </div>
+
+  <!-- ── FOOTER CTA ── -->
+  <div class="footer-cta" id="footerCta">
+    <button class="btn-green" onclick="abrirCarrinho()">
+      VER CARRINHO — <span id="ctaItens">0</span> iten(s)
+    </button>
+    <div class="footer-sub">PIX / CARTÃO / DINHEIRO</div>
+  </div>
+
+  <!-- ── OVERLAY ── -->
+  <div class="overlay" id="overlay" onclick="fecharTudo()"></div>
+
+  <!-- ── PIZZA MODAL ── -->
+  <div class="pizza-modal" id="pizzaModal">
+    <div class="pm-overlay" onclick="fecharPizzaModal()"></div>
+    <div class="pm-panel">
+      <div class="pm-handle"></div>
+      <button class="pm-close" onclick="fecharPizzaModal()">✕</button>
+      <div class="pm-tipo">PIZZA</div>
+      <div class="pm-nome" id="pmNome"></div>
+      <div class="pm-desc" id="pmDesc"></div>
+      <div class="pm-sizes-label">Escolha o tamanho</div>
+      <div class="pm-sizes" id="pmSizes"></div>
+      <div class="pm-qtd-row">
+        <div class="pm-qtd-label">Quantidade</div>
+        <div class="pm-qtd-ctrl">
+          <button class="pm-btn"      onclick="mudaQtdPizza(-1)">−</button>
+          <span   class="pm-n" id="pmN">1</span>
+          <button class="pm-btn plus" onclick="mudaQtdPizza(1)">+</button>
+        </div>
+      </div>
+      <div class="pm-total">Total: <span id="pmTotal">—</span></div>
+      <button class="btn-add-cart" onclick="adicionarPizza()">ADICIONAR AO CARRINHO</button>
+    </div>
+  </div>
+
+  <!-- ── CARRINHO PANEL ── -->
+  <div class="cart-panel" id="cartPanel">
+    <button class="cp-close" onclick="fecharCarrinho()">✕</button>
+    <div class="cp-handle"></div>
+    <div class="cp-title">🛒 Seu Carrinho</div>
+    <div class="cp-items" id="cpItems"></div>
+    <div class="cp-total">
+      <span>Total</span>
+      <span id="cpTotal">R$ 0,00</span>
+    </div>
+    <div class="cp-cta">
+      <button class="btn-green" style="margin-top:10px">FINALIZAR PEDIDO →</button>
+    </div>
+  </div>
+
+  <!-- ── TOAST ── -->
+  <div id="toast"><div>✓ Adicionado!</div></div>
+
+  <!-- ── SCRIPTS ── -->
+  <script src="js/cardapio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
